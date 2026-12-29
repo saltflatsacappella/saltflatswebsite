@@ -1,0 +1,7 @@
+[
+  { "label": "Home", "href": "/", "footer": false },
+  { "label": "About", "href": "/about/", "footer": true },
+  { "label": "Archive", "href": "/archive/", "footer": true },
+  { "label": "Contact Us", "href": "/contact/", "footer": true },
+  { "label": "Donate", "href": "/donate/", "footer": true, "button": true }
+]

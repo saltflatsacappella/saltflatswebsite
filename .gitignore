@@ -1,0 +1,11 @@
+# Generated site; source files are in public/, templates/, and data/.
+dist/
+
+# Editor and local Netlify files.
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+.netlify/
+node_modules/

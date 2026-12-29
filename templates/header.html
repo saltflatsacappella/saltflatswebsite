@@ -1,0 +1,17 @@
+  <header class="site-header">
+    <nav class="container nav" aria-label="Primary">
+      <a class="nav__brand" href="/" aria-label="The Salt Flats home">
+        <img src="/images/brand/logo-color.webp" alt="The Salt Flats" width="649" height="843">
+      </a>
+      <div class="nav__links">
+{{desktop-navigation}}
+      </div>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+        <svg class="icon-open" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+        <svg class="icon-close" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </nav>
+    <div id="mobile-menu" class="mobile-menu" data-open="false">
+{{mobile-navigation}}
+    </div>
+  </header>

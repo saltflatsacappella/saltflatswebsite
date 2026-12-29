@@ -4,7 +4,7 @@
    1. Mobile navigation
    2. Click-to-play YouTube tiles
    3. Contact form: booking fields toggle + validation
-   No dependencies. Everything degrades gracefully without JavaScript.
+   No dependencies. The contact form has a basic no-JavaScript fallback.
    ========================================================================== */
 
 (function () {
@@ -89,7 +89,10 @@
       Array.prototype.forEach.call(bookingFields.querySelectorAll("[data-required]"), function (el) {
         el.required = on;
       });
-      if (!on && otherField) otherField.hidden = true;
+      if (!on && otherField) {
+        otherField.hidden = true;
+        if (otherInput) otherInput.required = false;
+      }
       form.querySelector("#submit").textContent = on ? "Send booking request" : "Send";
       form.querySelector("#message").placeholder = on
         ? "The occasion, the room, songs you'd like to hear, anything that helps."
@@ -154,5 +157,8 @@
         if (el.getAttribute("aria-invalid") === "true" && el.checkValidity()) showError(el, "");
       });
     });
+
+    // Keep the browser's validation until the custom submit handler is ready.
+    form.noValidate = true;
   }
 })();

@@ -35,31 +35,7 @@
 </head>
 <body>
   <a class="skip-link btn btn--dark" href="#main">Skip to content</a>
-  <header class="site-header">
-    <nav class="container nav" aria-label="Primary">
-      <a class="nav__brand" href="/" aria-label="The Salt Flats home">
-        <img src="/images/brand/logo-color.webp" alt="The Salt Flats" width="649" height="843">
-      </a>
-      <div class="nav__links">
-        <a href="/">Home</a>
-        <a href="/about/">About</a>
-        <a href="/archive/">Archive</a>
-        <a href="/contact/" aria-current="page">Contact Us</a>
-        <a class="btn btn--orange btn--small" href="/donate/">Donate</a>
-      </div>
-      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
-        <svg class="icon-open" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
-        <svg class="icon-close" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
-      </button>
-    </nav>
-    <div id="mobile-menu" class="mobile-menu" data-open="false">
-      <a href="/">Home</a>
-      <a href="/about/">About</a>
-      <a href="/archive/">Archive</a>
-      <a href="/contact/" aria-current="page">Contact Us</a>
-      <a class="btn btn--orange" href="/donate/">Donate</a>
-    </div>
-  </header>
+  <!-- include:header -->
 
   <main id="main" tabindex="-1">
     <section class="hero hero--contact">
@@ -87,7 +63,7 @@
 
         <!-- Netlify Forms: submissions appear in the Netlify dashboard under Forms.
              Set up an email notification there to get them in the inbox. -->
-        <form id="contact-form" class="form" name="contact" method="POST" action="/contact/thanks/" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+        <form id="contact-form" class="form" name="contact" method="POST" action="/contact/thanks/" data-netlify="true" netlify-honeypot="bot-field">
           <input type="hidden" name="form-name" value="contact">
           <p class="form__hidden"><label>Don't fill this out if you're human: <input name="bot-field"></label></p>
 
@@ -109,8 +85,9 @@
             Looking to book an event?
           </label>
 
-          <div id="booking-fields" class="booking-fields" hidden>
+          <div id="booking-fields" class="booking-fields">
             <p class="small muted">We sing at birthdays, company events, holiday parties, weddings, you name it. Anything from one song to a full set, and we don't need a sound system for most rooms.</p>
+            <noscript><p class="small muted">Booking details are optional. Fill them in if you are looking to book an event.</p></noscript>
             <div class="form__row">
               <div class="field">
                 <label for="phone">Phone (optional)</label>
@@ -135,8 +112,8 @@
                 <label for="date">Date</label>
                 <input id="date" name="date" type="date">
               </div>
-              <div class="field field--full" id="event-type-other-field" hidden>
-                <label for="event-type-other">What kind of event?</label>
+              <div class="field field--full" id="event-type-other-field">
+                <label for="event-type-other">If other, what kind of event?</label>
                 <input id="event-type-other" name="event-type-other" type="text" aria-describedby="event-type-other-error">
                 <p class="field__error" id="event-type-other-error" role="alert"></p>
               </div>
@@ -159,29 +136,7 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <img class="site-footer__logo" src="/images/brand/logo-black.webp" alt="" width="480" height="627">
-      <div class="socials">
-          <a class="social" href="https://www.instagram.com/thesaltflatsuofu/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
-          <a class="social" href="https://www.youtube.com/@TheSaltFlats" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3.5"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg></a>
-          <a class="social" href="https://www.tiktok.com/@the.salt.flats" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 3h2.6c.2 1.9 1.4 3.4 3.4 3.7v2.7c-1.3 0-2.5-.4-3.4-1v6.4a5.3 5.3 0 1 1-5.3-5.3c.3 0 .6 0 .9.1v2.8a2.6 2.6 0 1 0 1.8 2.4V3z"/></svg></a>
-        </div>
-      <a class="link site-footer__email" href="mailto:info@saltflatsacappella.org">info@saltflatsacappella.org</a>
-      <nav class="site-footer__links" aria-label="Footer">
-        <a href="/about/">About</a>
-        <a href="/archive/">Archive</a>
-        <a href="/contact/">Contact Us</a>
-        <a href="/donate/">Donate</a>
-      </nav>
-      <address class="site-footer__address">
-        Salt Flats A Cappella Foundation<br>
-        200 S Central Campus Drive, Suite 235<br>
-        Salt Lake City, UT 84112
-      </address>
-      <p class="site-footer__legal">&copy; <span id="year">2026</span> Salt Flats A Cappella Foundation, a 501(c)(3) nonprofit. EIN (Charity ID): 99-4520533</p>
-    </div>
-  </footer>
+  <!-- include:footer -->
 
   <script src="/js/main.js" defer></script>
   <script>document.getElementById("year").textContent = new Date().getFullYear();</script>

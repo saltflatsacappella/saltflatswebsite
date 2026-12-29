@@ -1,9 +1,9 @@
 # Netlify configuration for saltflatsacappella.org
-# The site is plain HTML/CSS/JS in /public. No build step.
+# Source files live in /public; the build adds shared templates into /dist.
 
 [build]
-  publish = "public"
-  command = ""
+  publish = "dist"
+  command = "node scripts/build.cjs"
 
 # Redirect the old single-file hash routes to real pages.
 # (Hash fragments never reach the server, so these only catch the bare paths.)

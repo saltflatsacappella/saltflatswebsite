@@ -124,7 +124,7 @@ The home page and archive use the same photo list. Uploading an image alone does
 
 3. Replace all example values with the actual photo's details. `file` must match the uploaded filename exactly, including capitalization. `alt` briefly describes the image for someone who cannot see it; `caption` is displayed below it; `width` and `height` are its actual pixel dimensions. Set `home` to `true` to show it on the home page as well as in its archive year, or `false` to show it only in the archive.
 4. JSON requires double quotes around text, commas between entries, and no comma after the last entry in a list. An empty `"photos": []` can be changed to `"photos": [ { ... } ]` using the complete entry above. Keep all brackets and braces. The build reports an error for malformed JSON, missing files, or invalid photo details.
-5. Publish and inspect the home page and archive on a phone and computer. Use the previous/next buttons and try scrolling or swiping. The galleries show each whole photo; very wide photos may appear shorter on narrow screens so they fit. Without JavaScript, the gallery still supports scrolling and swiping.
+5. Publish and inspect the home page and archive on a phone and computer. Use the previous/next buttons and try scrolling or swiping. Gallery images have a shared-height display area and retain their proportions; very wide photos may have space above and below on narrow screens so they fit completely. Without JavaScript, the gallery still supports scrolling and swiping.
 
 ### Add another group year
 

@@ -186,6 +186,9 @@
       track.scrollBy({ left: track.clientWidth * 0.8, behavior: "auto" });
     });
     track.addEventListener("scroll", updateControls);
+    // Photos can change the scrollable width as their actual dimensions load.
+    track.addEventListener("load", updateControls, true);
+    track.addEventListener("error", updateControls, true);
     window.addEventListener("resize", updateControls);
     updateControls();
   });

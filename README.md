@@ -124,7 +124,7 @@ The home page and archive use the same photo list. Uploading an image alone does
 
 3. Replace all example values with the actual photo's details. `file` must match the uploaded filename exactly, including capitalization. `alt` briefly describes the image for someone who cannot see it; `caption` is displayed below it; `width` and `height` are its actual pixel dimensions. Set `home` to `true` to show it on the home page as well as in its archive year, or `false` to show it only in the archive.
 4. JSON requires double quotes around text, commas between entries, and no comma after the last entry in a list. An empty `"photos": []` can be changed to `"photos": [ { ... } ]` using the complete entry above. Keep all brackets and braces. The build reports an error for malformed JSON, missing files, or invalid photo details.
-5. Publish and inspect the home page and archive on a phone and computer. Use the previous/next buttons and try scrolling or swiping. The gallery crops photos to fit; check that important faces are visible. Without JavaScript, the gallery still supports scrolling and swiping.
+5. Publish and inspect the home page and archive on a phone and computer. Use the previous/next buttons and try scrolling or swiping. The galleries show each whole photo; very wide photos may appear shorter on narrow screens so they fit. Without JavaScript, the gallery still supports scrolling and swiping.
 
 ### Add another group year
 
@@ -136,7 +136,7 @@ In `data/photos.json`, add a new season as another entry in the outer list. For 
 
 Add commas between season entries, never after the final one. Each starting year must be unique. The archive displays seasons from newest to oldest automatically, even if the entries are not in that order. Empty seasons show “Photos coming soon.” Add photos to their `photos` list as described above. On the home page, featured photos appear newest season first and in their listed order within a season.
 
-The About page has a separate photo grid in `public/about/index.html`. To change it, copy or edit an existing `<figure class="photo">...</figure>` block in that page, updating its `src`, every filename in `srcset`, alt text, caption, and dimensions. Changes to `data/photos.json` do not automatically change the About page.
+The About page's introductory group photo is separate from the galleries. To replace it, edit the `about-intro__photo` image in `public/about/index.html`: update the filename in `src` and every `srcset` entry, along with the alt text and image dimensions. Changes to `data/photos.json` do not automatically change this photo.
 
 ### Replace or remove a photo
 

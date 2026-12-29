@@ -663,10 +663,10 @@ body[data-menu-open="true"] {
   margin: 0 auto;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   .about-intro {
     flex-direction: row;
-    gap: 3rem;
+    gap: clamp(1.25rem, 4vw, 3rem);
   }
 
   .about-intro__text {
@@ -736,6 +736,7 @@ body[data-menu-open="true"] {
   height: 300px;
   max-width: min(80vw, 600px);
   object-fit: contain;
+  object-position: center top;
 }
 
 .photo-gallery__track .photo:hover img {

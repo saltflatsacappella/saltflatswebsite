@@ -1,6 +1,7 @@
 // Build the deployable static site using only built-in Node.js modules.
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 
 const root = path.resolve(__dirname, '..');
 const source = path.join(root, 'public');
@@ -24,6 +25,10 @@ const videos = loadList('data/videos.json');
 const photoSeasons = loadList('data/photos.json');
 const header = read('templates/header.html').trimEnd();
 const footer = read('templates/footer.html').trimEnd();
+// A new URL after a CSS or JS edit prevents browsers from reusing an older file.
+const assetVersion = (file) => createHash('sha256').update(fs.readFileSync(path.join(source, file))).digest('hex').slice(0, 12);
+const styleVersion = assetVersion('css/styles.css');
+const scriptVersion = assetVersion('js/main.js');
 
 for (const item of navigation) {
   if (!item || typeof item.label !== 'string' || !item.label.trim() || typeof item.href !== 'string' || !/^\/(?!\/)[^\s"'<>]*$/.test(item.href) || typeof item.footer !== 'boolean' || (item.button !== undefined && typeof item.button !== 'boolean')) {
@@ -126,6 +131,8 @@ function render(content, relative) {
   content = replaceOnce(content, '  <!-- include:footer -->', pageFooter, relative);
   content = content.replace(/        <!-- include:videos:(home|archive) -->/g, (_, section) => videoGrid(section));
   content = content.replace(/        <!-- include:photos:(home|archive) -->/g, (_, section) => photoGalleries(section));
+  content = content.replaceAll('href="/css/styles.css"', `href="/css/styles.css?v=${styleVersion}"`);
+  content = content.replaceAll('src="/js/main.js"', `src="/js/main.js?v=${scriptVersion}"`);
   if (/<!--\s*include:/.test(content) || /\{\{(?:desktop|mobile|footer)-navigation\}\}/.test(content)) throw new Error(`Unrecognized or unexpanded template marker in ${relative}.`);
   return content;
 }

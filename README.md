@@ -26,7 +26,7 @@ The repository is [saltflatsacappella/saltflatswebsite](https://github.com/saltf
 
 ## How the site works
 
-The site is a set of static files: HTML contains the page content, CSS controls its appearance, and JavaScript adds interactive behavior. The page sources and assets live in `public/`; for example, `public/about/index.html` is the source for `/about/`. During a build, `scripts/build.cjs` combines the pages with shared files in `templates/` and `data/`, then writes the finished website to `dist/`. Netlify runs `node scripts/build.cjs` and publishes `dist/`.
+The site is a set of static files: HTML contains the page content, CSS controls its appearance, and JavaScript adds interactive behavior. The page sources and assets live in `public/`; for example, `public/about/index.html` is the source for `/about/`. During a build, `scripts/build.cjs` combines the pages with shared files in `templates/` and `data/`, then writes the finished website to `dist/`. Netlify runs `node scripts/build.cjs` and publishes `dist/`. The build automatically updates the CSS and JavaScript URLs when those files change, helping visitors receive the latest styling and behavior after a deploy.
 
 Netlify also handles the contact form and resizes many photos through its Image CDN. YouTube hosts the videos, Givebutter handles donations, and Google Fonts supplies the main fonts. These outside services can affect the site even when the files here have not changed.
 

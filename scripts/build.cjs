@@ -21,6 +21,7 @@ function loadList(file) {
 
 const navigation = loadList('data/navigation.json');
 const videos = loadList('data/videos.json');
+const photoSeasons = loadList('data/photos.json');
 const header = read('templates/header.html').trimEnd();
 const footer = read('templates/footer.html').trimEnd();
 
@@ -36,6 +37,20 @@ for (const video of videos) {
   }
 }
 if (new Set(videos.map((video) => video.id)).size !== videos.length) throw new Error('Video IDs must be unique.');
+
+const imageFiles = new Set(fs.readdirSync(path.join(source, 'images/photos')));
+for (const season of photoSeasons) {
+  if (!season || !Number.isInteger(season.startYear) || season.startYear < 1900 || season.startYear > 9998 || !Array.isArray(season.photos)) {
+    throw new Error('Each photo season needs a startYear and a photos array.');
+  }
+  for (const photo of season.photos) {
+    if (!photo || typeof photo.file !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|webp)$/i.test(photo.file) || !imageFiles.has(photo.file) || typeof photo.alt !== 'string' || !photo.alt.trim() || typeof photo.caption !== 'string' || !Number.isInteger(photo.width) || photo.width <= 0 || !Number.isInteger(photo.height) || photo.height <= 0 || typeof photo.home !== 'boolean') {
+      throw new Error(`Invalid photo in ${season.startYear}: check its filename, image file, alt text, caption, dimensions, and home setting.`);
+    }
+  }
+}
+if (new Set(photoSeasons.map((season) => season.startYear)).size !== photoSeasons.length) throw new Error('Photo seasons must have unique startYear values.');
+photoSeasons.sort((a, b) => b.startYear - a.startYear);
 
 function navLinks(location, current) {
   return navigation.filter((item) => location !== 'footer' || item.footer).map((item) => {
@@ -64,6 +79,39 @@ function videoGrid(section) {
   }).join('\n') + '\n        </div>';
 }
 
+function photoGallery(id, title, photos, headingLevel) {
+  const label = escapeHtml(title);
+  const heading = `<h${headingLevel} id="${id}-heading" class="photo-gallery__title">${label}</h${headingLevel}>`;
+  if (!photos.length) return `        <section class="photo-gallery">\n          ${heading}\n          <p class="muted">Photos coming soon.</p>\n        </section>`;
+  const figures = photos.map((photo) => {
+    const src = `/.netlify/images?url=/images/photos/${encodeURIComponent(photo.file)}&amp;w=800`;
+    return `            <figure class="photo">
+              <div class="photo__frame"><img src="${src}" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy"></div>
+              ${photo.caption ? `<figcaption>${escapeHtml(photo.caption)}</figcaption>` : ''}
+            </figure>`;
+  }).join('\n');
+  return `        <section class="photo-gallery" data-photo-gallery>
+          <div class="photo-gallery__header">
+            ${heading}
+            <div class="photo-gallery__controls" hidden>
+              <button class="btn btn--outline btn--small" type="button" data-gallery-previous aria-controls="${id}-track" aria-label="Previous photos in ${label}">Previous</button>
+              <button class="btn btn--outline btn--small" type="button" data-gallery-next aria-controls="${id}-track" aria-label="Next photos in ${label}">Next</button>
+            </div>
+          </div>
+          <div id="${id}-track" class="photo-gallery__track" role="region" aria-labelledby="${id}-heading" tabindex="0">
+${figures}
+          </div>
+        </section>`;
+}
+
+function photoGalleries(section) {
+  if (section === 'home') {
+    const featured = photoSeasons.flatMap((season) => season.photos.filter((photo) => photo.home));
+    return photoGallery('gallery-home', 'Photos', featured, 2);
+  }
+  return photoSeasons.map((season) => photoGallery(`gallery-${season.startYear}`, `Salt Flats ${season.startYear}–${season.startYear + 1}`, season.photos, 3)).join('\n');
+}
+
 function replaceOnce(text, token, value, file) {
   if (text.split(token).length !== 2) throw new Error(`${file} must contain exactly one ${token} marker.`);
   return text.replace(token, () => value);
@@ -77,6 +125,7 @@ function render(content, relative) {
   content = replaceOnce(content, '  <!-- include:header -->', pageHeader, relative);
   content = replaceOnce(content, '  <!-- include:footer -->', pageFooter, relative);
   content = content.replace(/        <!-- include:videos:(home|archive) -->/g, (_, section) => videoGrid(section));
+  content = content.replace(/        <!-- include:photos:(home|archive) -->/g, (_, section) => photoGalleries(section));
   if (/<!--\s*include:/.test(content) || /\{\{(?:desktop|mobile|footer)-navigation\}\}/.test(content)) throw new Error(`Unrecognized or unexpanded template marker in ${relative}.`);
   return content;
 }

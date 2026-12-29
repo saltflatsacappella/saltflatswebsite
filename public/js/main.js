@@ -4,6 +4,7 @@
    1. Mobile navigation
    2. Click-to-play YouTube tiles
    3. Contact form: booking fields toggle + validation
+   4. Photo gallery controls
    No dependencies. The contact form has a basic no-JavaScript fallback.
    ========================================================================== */
 
@@ -161,4 +162,31 @@
     // Keep the browser's validation until the custom submit handler is ready.
     form.noValidate = true;
   }
+
+  /* 4. Photo galleries -------------------------------------------------- */
+  // The scrollable track works without JavaScript; reveal controls only when needed.
+  Array.prototype.forEach.call(document.querySelectorAll("[data-photo-gallery]"), function (gallery) {
+    var track = gallery.querySelector(".photo-gallery__track");
+    var controls = gallery.querySelector(".photo-gallery__controls");
+    var previous = gallery.querySelector("[data-gallery-previous]");
+    var next = gallery.querySelector("[data-gallery-next]");
+    if (!track || !controls || !previous || !next) return;
+
+    var updateControls = function () {
+      var maximum = Math.max(0, track.scrollWidth - track.clientWidth);
+      controls.hidden = maximum <= 1;
+      previous.disabled = track.scrollLeft <= 1;
+      next.disabled = track.scrollLeft >= maximum - 1;
+    };
+
+    previous.addEventListener("click", function () {
+      track.scrollBy({ left: -track.clientWidth * 0.8, behavior: "auto" });
+    });
+    next.addEventListener("click", function () {
+      track.scrollBy({ left: track.clientWidth * 0.8, behavior: "auto" });
+    });
+    track.addEventListener("scroll", updateControls);
+    window.addEventListener("resize", updateControls);
+    updateControls();
+  });
 })();

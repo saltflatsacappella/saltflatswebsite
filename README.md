@@ -8,9 +8,9 @@ This guide is for the person updating the Salt Flats website after the previous 
 
 | What you want to change | File or service |
 | --- | --- |
-| Home page text, upcoming events or photos | `public/index.html` |
+| Home page text or upcoming events | `public/index.html` |
 | Board members, About text or About photos | `public/about/index.html` |
-| Archive photos | `public/archive/index.html` |
+| Home and archive photo galleries | `data/photos.json` and `public/images/photos/` |
 | YouTube videos on the home page and archive | `data/videos.json` |
 | Navigation links and labels | `data/navigation.json` |
 | Footer contact details and social links | `templates/footer.html` (also search page content and metadata for repeated details) |
@@ -30,7 +30,7 @@ The site is a set of static files: HTML contains the page content, CSS controls 
 
 Netlify also handles the contact form and resizes many photos through its Image CDN. YouTube hosts the videos, Givebutter handles donations, and Google Fonts supplies the main fonts. These outside services can affect the site even when the files here have not changed.
 
-Do not edit `dist/`: it is generated again on each build. The `<!-- include:... -->` comments in page source files are placeholders for shared sections; leave them in place. Navigation links, the footer, and videos are maintained centrally. Photos and some organization details still appear in multiple places, so search the source when changing them.
+Do not edit `dist/`: it is generated again on each build. The `<!-- include:... -->` comments in page source files are placeholders for shared sections; leave them in place. Navigation links, the footer, videos, and the home and archive galleries are maintained centrally. The About page has separate photos, and some organization details appear in multiple places, so search the source when changing them.
 
 ## Handoff checklist for an administrator
 
@@ -52,7 +52,7 @@ These steps describe a recommended GitHub web workflow. A **branch** is a separa
 1. Sign in to GitHub, open the repository, and select the branch confirmed by the Netlify administrator as the production branch. First check that nobody else is already making a conflicting edit.
 2. Create a new branch from that branch using GitHub's branch selector. Give it a descriptive name such as `update-spring-concert`.
 3. Select your new branch. Open the file you want to change and choose the pencil/edit button. Make the edits, review the changed lines, and commit them to your new branch. A commit records a version of the change; use a descriptive message such as `Update spring concert date`.
-4. If adding files such as photos, select your branch and use **Add file > Upload files** in the appropriate folder, then commit the upload to that same branch. Double-check that the uploaded filename matches the HTML exactly, including capitalization.
+4. If adding files such as photos, select your branch and use **Add file > Upload files** in the appropriate folder, then commit the upload to that same branch. Double-check that the uploaded filename matches its data or HTML reference exactly, including capitalization.
 5. Open a pull request from your branch into the confirmed production branch. Describe what changed and ask an appropriate group member to review it. If the group does not have permission to create a branch or pull request, ask a repository administrator for the approved workflow.
 6. If Netlify creates a Deploy Preview, open its link from the pull request or Netlify deploy list and test the changes. A preview is not guaranteed unless it is enabled for the connected repository. Preview submissions and payments can reach real services; follow the testing guidance below.
 7. After review, merge the pull request. If the site is connected to Git and automatic production publishing is enabled, Netlify should start a production deploy. Check the Netlify **Deploys** page for success. If there is no deploy, check the branch, connection, publishing settings, and deploy log with an administrator.
@@ -84,7 +84,9 @@ The example is illustrative; replace it with an actual confirmed event. Publish 
 
 ### Change board members
 
-Open `public/about/index.html` and search for `The board`. Each member has a complete `<li>` line with a name and role. Edit the text, copy a whole line to add someone, or remove a whole line to remove someone. Check names and titles with the board before publishing.
+Open `public/about/index.html` and search for `The board`. Each member has a complete `<li>...</li>` block with a photo, name, and role. Edit the text, copy a whole block to add someone, or remove a whole block to remove someone. Check names and titles with the board before publishing.
+
+To replace a portrait, upload the new image to `public/images/photos/` and change the filename in every `url=/images/photos/...` reference in that member's `<img>` tag, including `src` and `srcset`. Update the `width` and `height` to the image's actual pixel dimensions. Keep `alt=""` when the photo simply repeats the person's adjacent name. JPEG, PNG, and WebP can be used; the file extension and capitalization must match the uploaded file. The images are cropped to a portrait shape, so check that the person's face is visible on the Netlify preview. The About board photos are separate from `data/photos.json`.
 
 ### Add, replace, or remove a YouTube video
 
@@ -104,28 +106,43 @@ YouTube videos can stop working if they become private, are removed, or do not a
 
 ### Add a photo
 
-1. Obtain permission to publish the photo. Choose a reasonably sized, web-ready image and upload it to `public/images/photos/` on your working branch. Use a descriptive lowercase filename such as `spring-2027.webp`, without spaces. Only use `.webp` if the file is actually WebP; renaming another format does not convert it.
-2. Open the HTML page where the photo should appear: the home page, About page, or archive. Find the appropriate `<div class="photo-grid...">` section.
-3. Copy a complete `<figure class="photo">...</figure>` block from that same grid and paste it inside the grid. The example below is a simpler option for an About or archive photo:
+The home page and archive use the same photo list. Uploading an image alone does not add it to a gallery; also add its details to `data/photos.json`.
 
-```html
-<figure class="photo">
-  <div class="photo__frame">
-    <img src="/.netlify/images?url=/images/photos/spring-2027.webp&amp;w=800" alt="Salt Flats members performing at the spring concert" width="1600" height="1200" loading="lazy">
-  </div>
-  <figcaption>Spring concert 2027</figcaption>
-</figure>
+1. Obtain permission to publish the photo. Choose a reasonably sized, compressed image and upload it to `public/images/photos/` on your working branch. JPEG (`.jpg` or `.jpeg`), PNG, and WebP are supported. Use a descriptive filename with letters, numbers, hyphens, or underscores and no spaces, such as `spring-2027.jpg`. The extension must match the actual image format; renaming a file does not convert it.
+2. Open `data/photos.json` and find the correct group year. For example, `"startYear": 2026` means **Salt Flats 2026–2027**. Add a photo entry inside that season's `"photos": [ ... ]` list:
+
+```json
+{
+  "file": "spring-2027.jpg",
+  "alt": "Salt Flats members performing at the spring concert",
+  "caption": "Spring concert 2027",
+  "width": 1600,
+  "height": 1200,
+  "home": true
+}
 ```
 
-4. Replace the example filename, alt text, caption, and dimensions with the actual photo's details. `alt` should briefly describe the image for someone who cannot see it; `width` and `height` should be the image's actual pixel dimensions. The `&amp;w=800` portion asks Netlify for an approximately 800-pixel-wide version; it is not part of the filename.
-5. If you copied an existing block with a `srcset`, change **every** occurrence of the old filename in both `src` and `srcset`, and update the alt text, caption, and dimensions. The site uses `srcset` to offer browsers different sizes. The example above intentionally uses a single size to keep a new entry simple.
-6. Publish and inspect the photo on the relevant pages and screen sizes. Image grids crop photos to fit, so check that important faces are visible. If the same image is needed on another page, update that page separately.
+3. Replace all example values with the actual photo's details. `file` must match the uploaded filename exactly, including capitalization. `alt` briefly describes the image for someone who cannot see it; `caption` is displayed below it; `width` and `height` are its actual pixel dimensions. Set `home` to `true` to show it on the home page as well as in its archive year, or `false` to show it only in the archive.
+4. JSON requires double quotes around text, commas between entries, and no comma after the last entry in a list. An empty `"photos": []` can be changed to `"photos": [ { ... } ]` using the complete entry above. Keep all brackets and braces. The build reports an error for malformed JSON, missing files, or invalid photo details.
+5. Publish and inspect the home page and archive on a phone and computer. Use the previous/next buttons and try scrolling or swiping. The gallery crops photos to fit; check that important faces are visible. Without JavaScript, the gallery still supports scrolling and swiping.
+
+### Add another group year
+
+In `data/photos.json`, add a new season as another entry in the outer list. For example, a future season can begin with:
+
+```json
+{ "startYear": 2027, "photos": [] }
+```
+
+Add commas between season entries, never after the final one. Each starting year must be unique. The archive displays seasons from newest to oldest automatically, even if the entries are not in that order. Empty seasons show “Photos coming soon.” Add photos to their `photos` list as described above. On the home page, featured photos appear newest season first and in their listed order within a season.
+
+The About page has a separate photo grid in `public/about/index.html`. To change it, copy or edit an existing `<figure class="photo">...</figure>` block in that page, updating its `src`, every filename in `srcset`, alt text, caption, and dimensions. Changes to `data/photos.json` do not automatically change the About page.
 
 ### Replace or remove a photo
 
-To replace a displayed photo, upload the new file and update its HTML block as above. A new filename makes it easier to distinguish the old and new images and avoid stale browser caches. To remove a photo from one gallery, delete the entire matching `<figure class="photo">...</figure>` block on that page.
+To replace a gallery photo, upload the new image and update its entry in `data/photos.json`. A new filename makes it easier to distinguish the old and new images and avoid stale browser caches. To remove it from the home page only, set `home` to `false`; to remove it from both the home page and archive, delete the entire photo entry and adjust the surrounding comma. Update the About page separately if needed.
 
-**Before deleting an image file from the repository**, search `public` and `templates` for its filename. The same image may be used in several galleries, a shared template, or a page's large background image. Remove or replace every reference first; otherwise, other pages will show broken images. Removing a gallery block does not by itself delete the underlying file.
+**Before deleting an image file from the repository**, search `data`, `public`, and `templates` for its filename. The same image may be used in a gallery, a shared template, or a page's large background image. Remove or replace every reference first; otherwise, the build may fail or other pages may show broken images. Removing an entry does not itself delete the underlying file.
 
 ### Update text, links, and shared details
 
@@ -175,7 +192,7 @@ python -m http.server 8000 --directory dist
 
 Open `http://localhost:8000/` and stop the server with Ctrl+C. Some computers use `python3` instead of `python`. Re-run the build after changing source files, then refresh the browser. The build replaces its generated `dist/` folder; it refuses to overwrite an existing `dist/` without its generated-folder marker. This preview checks basic HTML and CSS, but image URLs beginning `/.netlify/images` will not be processed by this simple server and Netlify Forms will not work end to end. A Netlify Deploy Preview can provide a more representative image preview; verify form notifications on the deployed site. See [Netlify Image CDN documentation](https://docs.netlify.com/build/image-cdn/overview/).
 
-To run the automated checks, use `node --test` from the repository root. These checks use temporary files and simulated form behavior; they do not submit the contact form or make a donation.
+To run the automated checks, use `node --test` from the repository root. These checks use temporary files and simulated gallery behavior; they do not submit the contact form or make a donation.
 
 ## Other files worth knowing
 
